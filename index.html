@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rehab Tracker - Ritorno in Campo 20 Maggio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: #0f3460;
+            --text-primary: #ffffff;
+            --text-secondary: #b8b8b8;
+            --success: #00d26a;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --accent: #4361ee;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .target-date {
+            background: linear-gradient(135deg, var(--accent), #3f37c9);
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            display: inline-block;
+        }
+
+        .target-date .days-count {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        /* Weekly View */
+        .week-view {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+
+        .day-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .day-card.active {
+            border-color: var(--accent);
+            background: var(--bg-card);
+        }
+
+        .day-card.completed {
+            border-color: var(--success);
+        }
+
+        .day-card .day-name {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .day-card .day-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .progress-ring {
+            width: 36px;
+            height: 36px;
+            margin: 0 auto;
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 4;
+        }
+
+        .progress-ring .bg {
+            stroke: rgba(255,255,255,0.1);
+        }
+
+        .progress-ring .progress {
+            stroke: var(--success);
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        /* Daily View */
+        .daily-view {
+            display: none;
+        }
+
+        .daily-view.active {
+            display: block;
+        }
+
+        .back-btn {
+            background: var(--bg-secondary);
+            border: none;
+            color: var(--text-primary);
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .task-item {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 5px solid var(--accent);
+        }
+
+        .task-item.completed {
+            border-left-color: var(--success);
+            opacity: 0.7;
+        }
+
+        .task-item.morning {
+            border-left-color: #4cc9f0;
+        }
+
+        .task-item.evening {
+            border-left-color: #7209b7;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .task-volume {
+            background: var(--bg-card);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .checkbox-custom {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 3px solid var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-left: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .task-item.completed .checkbox-custom {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .checkbox-custom::after {
+            content: '✓';
+            color: white;
+            font-size: 1.2rem;
+            display: none;
+        }
+
+        .task-item.completed .checkbox-custom::after {
+            display: block;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-content {
+            padding: 20px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: var(--bg-secondary);
+            border: none;
+            color: var(--text-primary);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .exercise-visual {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 2px dashed var(--text-secondary);
+        }
+
+        .exercise-visual .icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .exercise-details {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .exercise-details h3 {
+            color: var(--accent);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .exercise-details p {
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .safety-alert {
+            background: rgba(220, 53, 69, 0.2);
+            border: 2px solid var(--danger);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .safety-alert h3 {
+            color: var(--danger);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .safety-alert ul {
+            margin-left: 20px;
+            color: var(--text-secondary);
+        }
+
+        .safety-alert li {
+            margin-bottom: 8px;
+        }
+
+        /* Semaforo Tracker */
+        .semaforo-section {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .semaforo-title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .slider-group {
+            margin-bottom: 25px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .slider-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg-card);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .slider-group.pain input[type="range"]::-webkit-slider-thumb {
+            background: var(--danger);
+        }
+
+        .slider-group.swelling input[type="range"]::-webkit-slider-thumb {
+            background: #ff9f1c;
+        }
+
+        .traffic-light {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .light {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #333;
+            border: 3px solid rgba(255,255,255,0.1);
+        }
+
+        .light.green {
+            background: var(--success);
+            box-shadow: 0 0 20px var(--success);
+        }
+
+        .light.yellow {
+            background: var(--warning);
+            box-shadow: 0 0 20px var(--warning);
+        }
+
+        .light.red {
+            background: var(--danger);
+            box-shadow: 0 0 20px var(--danger);
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent), #3f37c9);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        /* Alert Banner */
+        .alert-banner {
+            display: none;
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.3), rgba(220, 53, 69, 0.1));
+            border: 2px solid var(--danger);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .alert-banner.active {
+            display: block;
+        }
+
+        .alert-banner.warning {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.3), rgba(255, 193, 7, 0.1));
+            border-color: var(--warning);
+        }
+
+        .alert-banner h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .alert-banner.danger h3 {
+            color: var(--danger);
+        }
+
+        .alert-banner.warning h3 {
+            color: var(--warning);
+        }
+
+        /* Progress Bar */
+        .daily-progress {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: var(--bg-card);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        /* Session Badge */
+        .session-badge {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+            margin-right: 8px;
+        }
+
+        .session-badge.morning {
+            background: rgba(76, 201, 240, 0.2);
+            color: #4cc9f0;
+        }
+
+        .session-badge.evening {
+            background: rgba(114, 9, 183, 0.2);
+            color: #7209b7;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .nav-icon {
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+        }
+
+        @media (min-width: 481px) {
+            .app-container {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🏥 Rehab Tracker</h1>
+            <p class="subtitle">Pulizia menisco + Coblation rotulea</p>
+            <div class="target-date">
+                <div>RITORNO IN CAMPO</div>
+                <div class="days-count" id="daysCount">-- giorni</div>
+                <div style="font-size: 0.8rem; opacity: 0.8;">20 Maggio 2025</div>
+            </div>
+        </header>
+
+        <!-- Alert Banner -->
+        <div id="alertBanner" class="alert-banner">
+            <h3>⚠️ Attenzione</h3>
+            <p id="alertMessage">Ieri l'articolazione ha sofferto. Oggi riduci il carico o limitati a mobilità e ghiaccio.</p>
+        </div>
+
+        <!-- Weekly View -->
+        <div id="weeklyView" class="weekly-view-active">
+            <h2 style="margin-bottom: 15px; font-size: 1.2rem;">📅 Questa Settimana</h2>
+            <div class="week-view" id="weekView"></div>
+
+            <!-- Daily Progress -->
+            <div class="daily-progress" id="dailyProgress">
+                <div class="progress-header">
+                    <span>Progresso Giornaliero</span>
+                    <span id="progressText">0/0 task</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Task List -->
+            <div id="taskList" class="task-list"></div>
+
+            <!-- Semaforo Tracker -->
+            <div class="semaforo-section">
+                <h3 class="semaforo-title">🚦 Semaforo Serale</h3>
+                <p style="text-align: center; color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">
+                    Compila ogni sera per monitorare il recupero
+                </p>
+
+                <div class="slider-group pain">
+                    <div class="slider-label">
+                        <span>🔴 Livello Dolore</span>
+                        <span class="slider-value" id="painValue">-</span>
+                    </div>
+                    <input type="range" id="painSlider" min="1" max="10" value="1">
+                </div>
+
+                <div class="slider-group swelling">
+                    <div class="slider-label">
+                        <span>💧 Livello Gonfiore</span>
+                        <span class="slider-value" id="swellingValue">-</span>
+                    </div>
+                    <input type="range" id="swellingSlider" min="1" max="10" value="1">
+                </div>
+
+                <div class="traffic-light">
+                    <div class="light" id="lightGreen"></div>
+                    <div class="light" id="lightYellow"></div>
+                    <div class="light" id="lightRed"></div>
+                </div>
+
+                <button class="save-btn" onclick="saveSemaforo()">Salva Tracker Serale</button>
+            </div>
+        </div>
+
+        <!-- Exercise Modal -->
+        <div id="exerciseModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">Esercizio</h2>
+                    <button class="close-btn" onclick="closeModal()">&times;</button>
+                </div>
+
+                <div class="exercise-visual">
+                    <div class="icon" id="modalIcon">🏋️</div>
+                    <p id="modalVisual">[Placeholder immagine]</p>
+                </div>
+
+                <div class="exercise-details">
+                    <h3>📋 Esecuzione</h3>
+                    <p id="modalExecution"></p>
+                </div>
+
+                <div id="modalSafety" class="safety-alert" style="display: none;">
+                    <h3>🚫 Alert Sicurezza</h3>
+                    <ul id="modalSafetyList"></ul>
+                </div>
+
+                <div class="exercise-details">
+                    <h3>📊 Volume</h3>
+                    <p id="modalVolume"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database esercizi
+        const exerciseData = {
+            week1: {
+                name: "Home Plus",
+                subtitle: "Intensiva a Casa",
+                tasks: [
+                    {
+                        id: "w1t1",
+                        title: "Cyclette e Mobilità",
+                        session: "morning",
+                        volume: "15 min + 3x15 rep",
+                        execution: "Cyclette a sella alta e resistenza quasi nulla (livello 1 o 2). A seguire, seduto sul bordo di una sedia alta, estendi e fletti la gamba lentamente a corpo libero.",
+                        visual: "Setup cyclette sella alta",
+                        icon: "🚴",
+                        safety: []
+                    },
+                    {
+                        id: "w1t2",
+                        title: "Core del Ginocchio",
+                        session: "morning",
+                        volume: "4 serie per esercizio",
+                        execution: "1) Isometria con asciugamano sotto il ginocchio: spingi in basso e tieni la contrazione per 15 secondi. 2) Ponte per i glutei a terra stringendo un cuscino tra le ginocchia per 3 secondi nel punto più alto.",
+                        visual: "Ponte glutei con cuscino",
+                        icon: "💪",
+                        safety: []
+                    },
+                    {
+                        id: "w1t3",
+                        title: "Abduzioni Laterali",
+                        session: "morning",
+                        volume: "3 serie x 15 rep",
+                        execution: "Sdraiato sul fianco sinistro, solleva la gamba destra tesa verso l'alto per stabilizzare il bacino. Movimento controllato.",
+                        visual: "Abduzione a terra",
+                        icon: "🦵",
+                        safety: []
+                    },
+                    {
+                        id: "w1t4",
+                        title: "Propriocezione 'Bendata'",
+                        session: "morning",
+                        volume: "3 serie x 30 sec",
+                        execution: "Equilibrio su una sola gamba (la destra operata) vicino a un muro. Ginocchio sbloccato. Chiudi gli occhi e mantieni l'equilibrio. A seguire 'Clock Reach': immagina un orologio a terra e tocca con la punta sinistra le ore 12, 3, 6 e 9.",
+                        visual: "Equilibrio monopodalico ad occhi chiusi",
+                        icon: "👁️",
+                        safety: []
+                    },
+                    {
+                        id: "w1t5",
+                        title: "Ghiaccio e Scarico",
+                        session: "evening",
+                        volume: "20 min",
+                        execution: "Tallone in appoggio su rialzo, ginocchio libero in estensione passiva, ghiaccio sopra la rotula (recesso sovrapatellare).",
+                        visual: "Ghiaccio recesso sovrapatellare",
+                        icon: "🧊",
+                        safety: []
+                    },
+                    {
+                        id: "w1t6",
+                        title: "Cyclette e Mobilità (Sera)",
+                        session: "evening",
+                        volume: "15 min + 3x15 rep",
+                        execution: "Cyclette a sella alta e resistenza quasi nulla (livello 1 o 2). A seguire, seduto sul bordo di una sedia alta, estendi e fletti la gamba lentamente a corpo libero.",
+                        visual: "Setup cyclette sella alta",
+                        icon: "🚴",
+                        safety: []
+                    },
+                    {
+                        id: "w1t7",
+                        title: "Core del Ginocchio (Sera)",
+                        session: "evening",
+                        volume: "4 serie per esercizio",
+                        execution: "1) Isometria con asciugamano sotto il ginocchio: spingi in basso e tieni la contrazione per 15 secondi. 2) Ponte per i glutei a terra stringendo un cuscino tra le ginocchia per 3 secondi nel punto più alto.",
+                        visual: "Ponte glutei con cuscino",
+                        icon: "💪",
+                        safety: []
+                    },
+                    {
+                        id: "w1t8",
+                        title: "Abduzioni Laterali (Sera)",
+                        session: "evening",
+                        volume: "3 serie x 15 rep",
+                        execution: "Sdraiato sul fianco sinistro, solleva la gamba destra tesa verso l'alto per stabilizzare il bacino. Movimento controllato.",
+                        visual: "Abduzione a terra",
+                        icon: "🦵",
+                        safety: []
+                    },
+                    {
+                        id: "w1t9",
+                        title: "Propriocezione 'Bendata' (Sera)",
+                        session: "evening",
+                        volume: "3 serie x 30 sec",
+                        execution: "Equilibrio su una sola gamba (la destra operata) vicino a un muro. Ginocchio sbloccato. Chiudi gli occhi e mantieni l'equilibrio. A seguire 'Clock Reach': immagina un orologio a terra e tocca con la punta sinistra le ore 12, 3, 6 e 9.",
+                        visual: "Equilibrio monopodalico ad occhi chiusi",
+                        icon: "👁️",
+                        safety: []
+                    }
+                ]
+            },
+            week2: {
+                name: "Gym Control",
+                subtitle: "Ingresso in Palestra",
+                tasks: [
+                    {
+                        id: "w2t1",
+                        title: "Leg Press Orizzontale",
+                        session: "morning",
+                        volume: "3 serie x 12 rep",
+                        execution: "Spinta lenta sulla pressa orizzontale.",
+                        visual: "Leg press con angolo 90°",
+                        icon: "🏋️",
+                        safety: ["VIETATO scendere sotto i 90 gradi di flessione", "Vietati Squat e Affondi liberi per proteggere la cartilagine rotulea"]
+                    },
+                    {
+                        id: "w2t2",
+                        title: "Rinforzo Catena Posteriore",
+                        session: "morning",
+                        volume: "4 serie x 12 rep",
+                        execution: "Utilizzo di macchinari come Leg Curl da seduto o sdraiato per rinforzare flessori e glutei (i 'freni' del ginocchio).",
+                        visual: "Esecuzione Leg Curl",
+                        icon: "🦵",
+                        safety: []
+                    },
+                    {
+                        id: "w2t3",
+                        title: "Propriocezione su Tavoletta",
+                        session: "morning",
+                        volume: "3 serie x 45 sec",
+                        execution: "Equilibrio su tavoletta basculante o cuscino Bosu. Appoggio bipodalico, ginocchia in micro-flessione.",
+                        visual: "Tavoletta propriocettiva",
+                        icon: "⚖️",
+                        safety: []
+                    }
+                ]
+            },
+            week3: {
+                name: "Lungomare",
+                subtitle: "Asfalto e Dinamica",
+                tasks: [
+                    {
+                        id: "w3t1",
+                        title: "Fit-Walking & Jogging",
+                        session: "morning",
+                        volume: "20 min totali",
+                        execution: "Alternare camminata a passo svelto (rullata completa del piede) con brevi frazioni di corsetta leggerissima di 1 minuto.",
+                        visual: "Corsa leggera in piano",
+                        icon: "🏃",
+                        safety: ["Solo linea retta", "Divieto assoluto di cambi di direzione, zig-zag o corsa su sabbia"]
+                    },
+                    {
+                        id: "w3t2",
+                        title: "Propriocezione Avanzata",
+                        session: "morning",
+                        volume: "3 serie x 30 sec",
+                        execution: "Equilibrio monopodalico direttamente sopra un cuscino instabile.",
+                        visual: "Bosu monopodalico",
+                        icon: "🎯",
+                        safety: []
+                    }
+                ]
+            },
+            week4: {
+                name: "Padel Ready",
+                subtitle: "Simulazione Sportiva",
+                tasks: [
+                    {
+                        id: "w4t1",
+                        title: "Spostamenti Laterali a Secco",
+                        session: "morning",
+                        volume: "3 serie x 10 rep",
+                        execution: "Posizione di base da padel. Elastico tra le caviglie. Passi laterali controllati mantenendo la tensione, simulando la difesa a vetro.",
+                        visual: "Passi laterali con elastico",
+                        icon: "🎾",
+                        safety: []
+                    },
+                    {
+                        id: "w4t2",
+                        title: "Frenate Controllate",
+                        session: "morning",
+                        volume: "3 serie x 5 rep",
+                        execution: "Scatto in avanti di 3 metri e frenata in due tempi ammortizzando il peso sulle ginocchia.",
+                        visual: "Ammortizzazione frenata",
+                        icon: "🛑",
+                        safety: ["Interrompere immediatamente se si avverte fitta acuta al tendine rotuleo"]
+                    },
+                    {
+                        id: "w4t3",
+                        title: "Shadow Padel",
+                        session: "morning",
+                        volume: "10 min",
+                        execution: "Simulazione dei colpi a vuoto con racchetta in mano (volée, bandeja) per testare le torsioni del tronco e la stabilità degli appoggi. Nessun affondo profondo.",
+                        visual: "Shadow padel",
+                        icon: "🏓",
+                        safety: []
+                    }
+                ]
+            }
+        };
+
+        // State management
+        let currentWeek = 'week1';
+        let completedTasks = JSON.parse(localStorage.getItem('completedTasks')) || {};
+        let semaforoLogs = JSON.parse(localStorage.getItem('semaforoLogs')) || {};
+
+        // Initialize app
+        function init() {
+            calculateDaysToTarget();
+            renderWeekView();
+            renderTaskList();
+            checkAlertBanner();
+            updateProgress();
+            setupSliders();
+        }
+
+        // Calculate days to target date (May 20, 2025)
+        function calculateDaysToTarget() {
+            const targetDate = new Date('2025-05-20');
+            const today = new Date();
+            const diffTime = targetDate - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            document.getElementById('daysCount').textContent = diffDays > 0 ? `${diffDays} giorni` : 'Oggi!';
+        }
+
+        // Render week view
+        function renderWeekView() {
+            const weekView = document.getElementById('weekView');
+            const days = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+            const today = new Date();
+            const startOfWeek = new Date(today);
+            startOfWeek.setDate(today.getDate() - today.getDay() + 1);
+
+            let html = '';
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(startOfWeek);
+                date.setDate(startOfWeek.getDate() + i);
+                const dayKey = date.toISOString().split('T')[0];
+                const isToday = i === today.getDay() - 1 || (today.getDay() === 0 && i === 6);
+                const dayTasks = getTasksForDay(dayKey);
+                const completedCount = dayTasks.filter(t => completedTasks[t.id]).length;
+                const totalCount = dayTasks.length;
+                const isCompleted = totalCount > 0 && completedCount === totalCount;
+
+                html += `
+                    <div class="day-card ${isToday ? 'active' : ''} ${isCompleted ? 'completed' : ''}" onclick="selectDay('${dayKey}')">
+                        <div class="day-name">${days[i]}</div>
+                        <div class="day-number">${date.getDate()}</div>
+                        <svg class="progress-ring" viewBox="0 0 36 36">
+                            <circle class="bg" cx="18" cy="18" r="16"></circle>
+                            <circle class="progress" cx="18" cy="18" r="16" 
+                                stroke-dasharray="${100}, 100" 
+                                stroke-dashoffset="${100 - (completedCount / Math.max(totalCount, 1)) * 100}"></circle>
+                        </svg>
+                    </div>
+                `;
+            }
+            weekView.innerHTML = html;
+        }
+
+        // Get tasks for a specific day (simplified - shows current week tasks)
+        function getTasksForDay(dayKey) {
+            return exerciseData[currentWeek].tasks;
+        }
+
+        // Render task list
+        function renderTaskList() {
+            const taskList = document.getElementById('taskList');
+            const tasks = exerciseData[currentWeek].tasks;
+
+            let html = '';
+            tasks.forEach(task => {
+                const isCompleted = completedTasks[task.id] || false;
+                const sessionClass = task.session;
+                const sessionLabel = task.session === 'morning' ? 'Mattina' : 'Sera';
+
+                html += `
+                    <div class="task-item ${isCompleted ? 'completed' : ''} ${sessionClass}" onclick="toggleTask('${task.id}')">
+                        <div class="task-header">
+                            <div class="task-title">
+                                <span class="session-badge ${task.session}">${sessionLabel}</span>
+                                ${task.title}
+                            </div>
+                            <div class="checkbox-custom"></div>
+                        </div>
+                        <div class="task-volume">${task.volume}</div>
+                    </div>
+                `;
+            });
+
+            // Add info button for each task
+            tasks.forEach(task => {
+                html += `
+                    <button onclick="openModal('${task.id}')" style="background: var(--bg-card); border: none; color: var(--text-primary); padding: 10px; border-radius: 8px; margin-top: -10px; margin-bottom: 15px; cursor: pointer;">
+                        📖 Dettagli esercizio
+                    </button>
+                `;
+            });
+
+            taskList.innerHTML = html;
+        }
+
+        // Toggle task completion
+        function toggleTask(taskId) {
+            completedTasks[taskId] = !completedTasks[taskId];
+            localStorage.setItem('completedTasks', JSON.stringify(completedTasks));
+            renderTaskList();
+            renderWeekView();
+            updateProgress();
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const tasks = exerciseData[currentWeek].tasks;
+            const completedCount = tasks.filter(t => completedTasks[t.id]).length;
+            const totalCount = tasks.length;
+            const percentage = (completedCount / totalCount) * 100;
+
+            document.getElementById('progressFill').style.width = `${percentage}%`;
+            document.getElementById('progressText').textContent = `${completedCount}/${totalCount} task`;
+        }
+
+        // Setup sliders
+        function setupSliders() {
+            const painSlider = document.getElementById('painSlider');
+            const swellingSlider = document.getElementById('swellingSlider');
+            const painValue = document.getElementById('painValue');
+            const swellingValue = document.getElementById('swellingValue');
+
+            painSlider.addEventListener('input', (e) => {
+                painValue.textContent = e.target.value;
+                updateTrafficLight();
+            });
+
+            swellingSlider.addEventListener('input', (e) => {
+                swellingValue.textContent = e.target.value;
+                updateTrafficLight();
+            });
+        }
+
+        // Update traffic light based on slider values
+        function updateTrafficLight() {
+            const pain = parseInt(document.getElementById('painSlider').value);
+            const swelling = parseInt(document.getElementById('swellingSlider').value);
+            const sum = pain + swelling;
+
+            const green = document.getElementById('lightGreen');
+            const yellow = document.getElementById('lightYellow');
+            const red = document.getElementById('lightRed');
+
+            green.className = 'light';
+            yellow.className = 'light';
+            red.className = 'light';
+
+            if (sum <= 5 && pain <= 3 && swelling <= 3) {
+                green.classList.add('green');
+            } else if (sum <= 8 || pain <= 5 || swelling <= 5) {
+                yellow.classList.add('yellow');
+            } else {
+                red.classList.add('red');
+            }
+        }
+
+        // Save semaforo log
+        function saveSemaforo() {
+            const pain = parseInt(document.getElementById('painSlider').value);
+            const swelling = parseInt(document.getElementById('swellingSlider').value);
+            const today = new Date().toISOString().split('T')[0];
+
+            semaforoLogs[today] = { pain, swelling, timestamp: new Date().toISOString() };
+            localStorage.setItem('semaforoLogs', JSON.stringify(semaforoLogs));
+
+            alert('Tracker serale salvato! 🌙');
+            checkAlertBanner();
+        }
+
+        // Check and display alert banner
+        function checkAlertBanner() {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayKey = yesterday.toISOString().split('T')[0];
+
+            const log = semaforoLogs[yesterdayKey];
+            const banner = document.getElementById('alertBanner');
+            const message = document.getElementById('alertMessage');
+
+            if (log) {
+                const sum = log.pain + log.swelling;
+                
+                if (sum > 10 || log.pain > 7 || log.swelling > 7) {
+                    banner.className = 'alert-banner active danger';
+                    message.textContent = 'Ieri l\'articolazione ha sofferto molto. Oggi riduci drasticamente il carico o limitati a mobilità e ghiaccio.';
+                } else if (sum > 5 || log.pain > 4 || log.swelling > 4) {
+                    banner.className = 'alert-banner active warning';
+                    message.textContent = 'Ieri l\'articolazione ha mostrato segni di stress. Oggi riduci il carico o limitati a mobilità e ghiaccio.';
+                } else {
+                    banner.className = 'alert-banner';
+                }
+            } else {
+                banner.className = 'alert-banner';
+            }
+        }
+
+        // Modal functions
+        function openModal(taskId) {
+            const task = exerciseData[currentWeek].tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            document.getElementById('modalTitle').textContent = task.title;
+            document.getElementById('modalIcon').textContent = task.icon;
+            document.getElementById('modalVisual').textContent = `[${task.visual}]`;
+            document.getElementById('modalExecution').textContent = task.execution;
+            document.getElementById('modalVolume').textContent = task.volume;
+
+            const safetyDiv = document.getElementById('modalSafety');
+            const safetyList = document.getElementById('modalSafetyList');
+
+            if (task.safety && task.safety.length > 0) {
+                safetyDiv.style.display = 'block';
+                safetyList.innerHTML = task.safety.map(s => `<li>${s}</li>`).join('');
+            } else {
+                safetyDiv.style.display = 'none';
+            }
+
+            document.getElementById('exerciseModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('exerciseModal').classList.remove('active');
+        }
+
+        // Select day (placeholder for future functionality)
+        function selectDay(dayKey) {
+            console.log('Selected day:', dayKey);
+        }
+
+        // Close modal on outside click
+        document.getElementById('exerciseModal').addEventListener('click', (e) => {
+            if (e.target.id === 'exerciseModal') {
+                closeModal();
+            }
+        });
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
